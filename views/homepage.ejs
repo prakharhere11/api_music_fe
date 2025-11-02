@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('./partials/head') %>
+    <title>Music Player - Home</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f4f8;
+            color: #333;
+            padding-top: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        .form-container {
+            background-color: #ffffff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        .form-container h2 {
+            text-align: center;
+            color: #4a154b;
+            margin-top: 0;
+        }
+        .form-container p {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 0.75rem;
+            box-sizing: border-box; 
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .form-group input[type="file"] {
+            padding: 0.5rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            background-color: #00a859;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #008747;
+        }
+        .login-prompt {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-prompt a {
+            color: #00a859;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-prompt a:hover {
+            text-decoration: underline;
+        }
+        .playlist-container {
+            margin-top: 3rem;
+        }
+        .playlist-container h2 {
+            color: #333;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+        .song-item {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .song-item p {
+            margin: 0 0 0.5rem 0;
+        }
+        .song-item .track-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4a154b;
+        }
+        .song-item .artist-name {
+            font-size: 1rem;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+        audio {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <%- include('./partials/nav') %>
+    
+    <div class="container">
+        <% if (!user) { %>
+            <div class="login-prompt">
+                <h3>Welcome to Music Player!</h3>
+                <p>Please <a href="/user/signin">sign in</a> or <a href="/user/signup">create an account</a> to upload your music.</p>
+            </div>
+        <% } else { %>
+            <div class="form-container">
+                <h2>Submit Your Music</h2>
+                <p>Enter your details for evaluation</p>
+                <form action="/upload" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="artistName">Artist Name</label>
+                        <input type="text" id="artistName" name="artistName" placeholder="Full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="trackName">Track Name</label>
+                        <input type="text" id="trackName" name="trackName" required>
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="albumName">Album Name</label>
+                        <input type="text" id="albumName" name="albumName">
+                    </div>
+    
+                    <div class="form-group">
+                        <label for="musicFile">Upload Music</label>
+                        <input type="file" id="musicFile" name="musicFile" accept="audio/*,video/*" required />
+                    </div>
+                    
+                    <button type="submit">Submit</button>
+                </form> 
+            </div>
+        <% } %>
+
+        <% if (user) { %>
+            <div class="playlist-container">
+                <h2>Your Personal Playlist</h2>
+                
+                <% if (typeof songs !== 'undefined' && songs.length > 0) { %>
+                    <% songs.forEach(function(song) { %>
+                        <div class="song-item">
+                            <p class="track-name"><%= song.trackName %></p>
+                            <p class="artist-name">by <%= song.artistName %></p>
+                            <% if (song.albumName) { %>
+                                <p class="album-name" style="color: #777; font-size: 0.9rem;">Album: <%= song.albumName %></p>
+                            <% } %>
+                            <audio controls>
+                                <source src="<%= song.songUrl %>" type="audio/mpeg">
+                                Your browser does not support the audio element.
+                            </audio>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <p>No songs have been uploaded yet. Upload your first song to get started!</p>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+    
+    <%- include('./partials/script') %>
+</body>
+</html>
+
+
